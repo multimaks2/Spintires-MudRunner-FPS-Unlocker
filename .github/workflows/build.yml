@@ -1,0 +1,62 @@
+name: Build Windows x64
+
+on:
+  push:
+    paths:
+      - 'src/**'
+      - '*.sln'
+      - '*.vcxproj'
+      - 'build.cmd'
+      - '.github/workflows/build.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - '*.sln'
+      - '*.vcxproj'
+      - 'build.cmd'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Release x64
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - name: Получить исходники
+        # actions/checkout, зафиксированная версия v4.
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Собрать Release x64
+        # На этом образе используется MSVC v143; локальный проект сохраняет v145.
+        shell: cmd
+        run: call build.cmd /p:PlatformToolset=v143
+
+      - name: Подготовить пакет без отладочных и личных данных
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Path package -Force | Out-Null
+          Copy-Item bin/MudRunnerFpsUnlocker.exe package/
+          Copy-Item README.md, README.en.md package/
+          Copy-Item screenshots, assets package/ -Recurse
+          $hash = (Get-FileHash package/MudRunnerFpsUnlocker.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  MudRunnerFpsUnlocker.exe" | Set-Content package/SHA256SUMS.txt -Encoding ascii
+
+      - name: Сохранить готовый пакет
+        # actions/upload-artifact, зафиксированная версия v4.
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: MudRunnerFpsUnlocker-windows-x64-${{ github.sha }}
+          path: package/
+          if-no-files-found: error
+          retention-days: 30

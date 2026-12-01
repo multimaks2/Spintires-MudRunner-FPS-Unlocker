@@ -1,0 +1,60 @@
+# Публикуется только явный список файлов проекта.
+/*
+!/.gitignore
+!/README.md
+!/README.en.md
+!/MudRunnerFpsUnlocker.sln
+!/MudRunnerFpsUnlocker.vcxproj
+!/build.cmd
+!/src/
+!/screenshots/
+!/assets/
+!/.github/
+!/ghidra-tools/
+
+# Исходники без локальных настроек и временных файлов.
+/src/*
+!/src/*.cpp
+!/src/*.h
+!/src/*.asm
+
+# Только согласованные иллюстрации.
+/screenshots/*
+!/screenshots/game origin lock.png
+!/screenshots/game unlock.png
+!/screenshots/unlocker.png
+!/screenshots/mudrunner-fps-comparison.png
+/assets/*
+!/assets/badges/
+/assets/badges/*
+!/assets/badges/*.svg
+
+# Конфигурация автоматической сборки.
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/build.yml
+
+# База Ghidra, отчёты, журналы и личные пути остаются локально.
+/ghidra-tools/*
+!/ghidra-tools/*.java
+!/ghidra-tools/*.bat
+!/ghidra-tools/README.md
+/ghidra-tools/*.local.bat
+/ghidra-tools/analysis/
+*.gpr
+*.rep/
+*.log
+*.dmp
+*.tmp
+*.bak
+*.user
+*.suo
+*.pdb
+*.obj
+*.exe
+/.vs/
+/.coworker/
+/bin/
+/obj/
+/package/
